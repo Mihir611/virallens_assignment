@@ -1,0 +1,1 @@
+export const EMBEDDING_DIMENSIONS = Number(process.env.NVIDIA_EMBEDDING_DIMENSIONS ?? 2048);

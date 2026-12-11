@@ -155,3 +155,30 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Dependencies
+**/node_modules/
+
+# Build output
+**/dist/
+**/.next/
+**/out/
+
+# Environment variables and secrets
+**/.env
+**/.env.*
+!**/.env.example
+
+# Logs
+**/*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/
+
+# Uploaded documents
+backend/uploads/*
+!backend/uploads/.gitkeep

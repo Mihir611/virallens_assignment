@@ -1,0 +1,7 @@
+allowBuilds:
+  '@scarf/scarf': true
+  bcrypt: true
+  esbuild: true
+  
+overrides:
+  glob: ^15.0.3
