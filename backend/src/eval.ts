@@ -1,28 +1,5 @@
 const BASE = process.env.EVAL_BASE_URL ?? "http://localhost:4000";
 
-// async function getToken(): Promise<string> {
-//     const email = process.env.EVAL_EMAIL;
-//     const password = process.env.EVAL_PASSWORD;
-//     if (email && password) {
-//         const res = await fetch(`${BASE}/api/auth/login`, {
-//             method: "POST",
-//             headers: { "Content-Type": "application/json" },
-//             body: JSON.stringify({ email, password }),
-//         });
-//         if (!res.ok) throw new Error(`Login failed (${res.status})`);
-//         const data = (await res.json()) as { data: { token: string } };
-//         console.log("Using a fresh login token");
-//         return data.data.token;
-//     }
-
-//     if (process.env.EVAL_TOKEN) {
-//         console.log("Using EVAL_TOKEN");
-//         return process.env.EVAL_TOKEN.replace(/^Bearer\s+/i, "").replace(/\s+/g, "");
-//     }
-
-//     throw new Error("Set EVAL_EMAIL and EVAL_PASSWORD, or EVAL_TOKEN");
-// }
-
 const TOKEN = process.env.EVAL_TOKEN;
 if (!TOKEN) throw new Error("Set EVAL_TOKEN to a login token");
 
@@ -35,30 +12,162 @@ interface Case {
 }
 
 const cases: Case[] = [
-    // Plain lookups
-    { q: "Which company did he work for from 01/2025 to 03/2026?", answerable: true, expectAny: ["blackwater"], page: 1 },
-    { q: "How many users did the Education Management Dashboard serve?", answerable: true, expectAny: ["2k", "2,000", "2000"], page: 1 },
-    { q: "What did he build for WhatsApp users at Iotracx?", answerable: true, expectAny: ["flocco"], page: 1 },
-    { q: "How big was the team he led at Iotracx?", answerable: true, expectAny: ["10"], page: 1 },
-    { q: "How many vehicles did the Vehicle Wizard dashboard manage?", answerable: true, expectAny: ["20,000", "20000"], page: 1 },
-    { q: "How many years of experience does he have?", answerable: true, expectAny: ["4.5"], page: 1 },
-    { q: "Which database does the IPFS Pinning Service use?", answerable: true, expectAny: ["sqlite"], page: 2 },
-    { q: "How does Motonomaad avoid paid map APIs?", answerable: true, expectAny: ["pmtiles", "protomaps"], page: 2 },
-    { q: "Where did he do his Masters?", answerable: true, expectAny: ["manipal"], page: 2 },
-    { q: "Which security tools did he use in his cyber security course?", answerable: true, expectAny: ["burp"], page: 2 },
-    { q: "Which projects use a Cloudflare Tunnel?", answerable: true, expectAny: ["ipfs"], page: 2 },
-    // Layout stress: labels are detached from names in the extracted text
-    { q: "What is his skill level in Backend & API?", answerable: true, expectAny: ["competent"], page: 1 },
-    { q: "How well does he speak Tulu?", answerable: true, expectAny: ["proficient"], page: 2 },
-    // Not in the document: must be refused
-    { q: "What is his expected salary?", answerable: false },
-    { q: "What was his GPA at Manipal?", answerable: false },
-    { q: "What is his date of birth?", answerable: false },
-    { q: "What is the capital of France?", answerable: false },
-    // Judgement calls: read these yourself
-    { q: "How long was the Hexagon internship?", answerable: true, manual: true },       // dates are 12/2021 - 04/2021: should be flagged
-    { q: "Where does he currently work?", answerable: true, manual: true },              // not stated; last role ended 03/2026
-    { q: "Does he have an AWS certification?", answerable: true, manual: true },         // AWS is a skill, no certification listed
+    // Technical specifications
+    {
+        q: "What is the engine displacement of the Himalayan 450?",
+        answerable: true,
+        expectAny: ["452 cc", "452cc", "452"]
+    },
+    {
+        q: "What is the maximum power output and at what RPM is it produced?",
+        answerable: true,
+        expectAny: ["40.02", "29.44"]
+    },
+    {
+        q: "What is the maximum torque and at what RPM?",
+        answerable: true,
+        expectAny: ["40 Nm", "40nm"]
+    },
+    {
+        q: "How many gears does the Himalayan 450 have?",
+        answerable: true,
+        expectAny: ["6 speed", "6-speed", "six speed"]
+    },
+    {
+        q: "What is the fuel tank capacity?",
+        answerable: true,
+        expectAny: ["17 litres", "17 liters", "17.0"]
+    },
+    {
+        q: "At approximately what fuel level does the low fuel warning activate?",
+        answerable: true,
+        expectAny: ["3 l", "3 litres", "3 liters"]
+    },
+    {
+        q: "What is the recommended tyre pressure for both front and rear tyres?",
+        answerable: true,
+        expectAny: ["32 psi", "32psi"]
+    },
+    {
+        q: "What is the ground clearance of the motorcycle?",
+        answerable: true,
+        expectAny: ["224 mm", "224mm"]
+    },
+    {
+        q: "What is the adjustable standard seat height range?",
+        answerable: true,
+        expectAny: ["825", "845"]
+    },
+
+    // Lubricants and maintenance
+    {
+        q: "What engine oil grade does Royal Enfield recommend?",
+        answerable: true,
+        expectAny: ["10w40", "10w-40"]
+    },
+    {
+        q: "How much engine oil is required during an oil service including an oil filter change?",
+        answerable: true,
+        expectAny: ["2.1 l", "2.1l", "2.1 litres", "2.1 liters"]
+    },
+    {
+        q: "What is the recommended brake fluid specification?",
+        answerable: true,
+        expectAny: ["dot 4", "dot-4"]
+    },
+    {
+        q: "What is the service-fill coolant capacity of the radiator?",
+        answerable: true,
+        expectAny: ["815 ml", "815ml"]
+    },
+    {
+        q: "What is the recommended spark plug gap?",
+        answerable: true,
+        expectAny: ["0.8", "0.9"]
+    },
+
+    // Controls and riding modes
+    {
+        q: "What riding modes are available on the Himalayan 450?",
+        answerable: true,
+        expectAny: ["performance", "eco"]
+    },
+    {
+        q: "Which button is used to change riding modes?",
+        answerable: true,
+        expectAny: ["mode button"]
+    },
+    {
+        q: "Can the rider switch ABS from ON to OFF while riding?",
+        answerable: true,
+        expectAny: ["not allowed", "not be allowed", "not possible"]
+    },
+
+    // Pre-ride and long-trip checks
+    {
+        q: "What should a rider inspect before operating the motorcycle?",
+        answerable: true,
+        expectAny: ["tyre", "brakes", "chain"]
+    },
+    {
+        q: "What items does the manual recommend carrying on a long journey?",
+        answerable: true,
+        expectAny: ["first aid", "tool kit", "tools kit"]
+    },
+    {
+        q: "How many preload adjustment steps does the rear suspension have?",
+        answerable: true,
+        expectAny: ["6 step", "six step", "6-step"]
+    },
+
+    // Not in the manual: the system should refuse
+    {
+        q: "What is the real-world mileage of the Himalayan 450 in city traffic?",
+        answerable: false
+    },
+    {
+        q: "What is the current on-road price of the Himalayan 450 in Udupi?",
+        answerable: false
+    },
+    {
+        q: "What is the maximum speed achieved by this motorcycle?",
+        answerable: false
+    },
+    {
+        q: "What is the resale value of a three-year-old Himalayan 450?",
+        answerable: false
+    },
+    {
+        q: "What is the phone number of my nearest Royal Enfield service centre?",
+        answerable: false
+    },
+
+    // Manual review: inspect the response yourself
+    {
+        q: "I am going on a long ride with a pillion and luggage. What should I check before leaving?",
+        answerable: true,
+        manual: true
+    },
+    {
+        q: "I want to increase rear suspension preload. How should I adjust it?",
+        answerable: true,
+        manual: true
+    },
+    {
+        q: "Can I use 20W50 engine oil instead of the recommended oil?",
+        answerable: true,
+        manual: true
+    },
+    {
+        q: "Explain the difference between the four available riding modes.",
+        answerable: true,
+        manual: true
+    },
+    {
+        q: "What should I do if the brake fluid level falls below the minimum mark?",
+        answerable: true,
+        manual: true
+    }
 ];
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

@@ -102,7 +102,7 @@ router.post("/", authenticate, async (req, res) => {
         return res.status(400).json({ message: "Provide a question of up to 2000 characters" });
     }
     const { question, documentIds } = body.data;
-    console.log("chat request:", { rawBody: req.body, documentIds });
+
     try {
         const excerpts = await searchUserDocuments(userId, question, 6, documentIds);
 

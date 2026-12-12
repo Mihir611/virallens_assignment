@@ -1,52 +1,3 @@
-// import { getChatConfig } from "../config/nvidia.js";
-
-// interface ChatMessage {
-//     role: "system" | "user";
-//     content: string;
-// }
-
-// const MAX_ATTEMPTS = 2;
-// const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-// const stripThinking = (text: string) => text.replace(/<think>[\s\S]*?<\/think>/g, "");
-
-// export async function generateChat(messages: ChatMessage[]): Promise<string> {
-//     const { apiKey, baseUrl, model } = getChatConfig();
-
-//     for (let attempt = 1; ; attempt++) {
-//         const response = await fetch(`${baseUrl}/chat/completions`, {
-//             method: "POST",
-//             headers: {
-//                 Authorization: `Bearer ${apiKey}`,
-//                 "Content-Type": "application/json",
-//             },
-//             body: JSON.stringify({
-//                 model,
-//                 messages,
-//                 temperature: 0.1,
-//                 max_tokens: 1024,
-//             }),
-//             signal: AbortSignal.timeout(90_000),
-//         });
-
-//         if (response.ok) {
-//             const result = (await response.json()) as {
-//                 choices?: { message?: { content?: string | null } }[];
-//             };
-//             const content = result.choices?.[0]?.message?.content;
-//             if (typeof content !== "string") throw new Error("Invalid chat response from NVIDIA");
-//             return stripThinking(content);
-//         }
-
-//         const retryable = response.status === 429 || response.status >= 500;
-//         if (!retryable || attempt >= MAX_ATTEMPTS) {
-//             const errorText = await response.text();
-//             throw new Error(`NVIDIA chat API error (${response.status}): ${errorText}`);
-//         }
-//         await sleep(1000 * 2 ** (attempt - 1));
-//     }
-// }
-
-
 import { getChatConfig } from "../config/nvidia.js";
 
 interface ChatMessage {
@@ -158,16 +109,6 @@ export async function generateChat(
         const content = extractContent(choice?.message?.content);
 
         if (!content) {
-            console.error("Unexpected NVIDIA response:", {
-                model,
-                responseKeys: Object.keys(result),
-                choiceCount: result.choices?.length,
-                finishReason: choice?.finish_reason,
-                message: choice?.message,
-                error: result.error,
-                rawBody: rawBody.slice(0, 3000),
-            });
-
             throw new Error(
                 `NVIDIA response contained no usable message content. ` +
                 `Finish reason: ${choice?.finish_reason ?? "unknown"}`

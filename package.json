@@ -1,0 +1,13 @@
+{
+  "name": "virallens",
+  "version": "3.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.28.0",
+  "scripts": {
+    "setup": "pnpm install && pnpm --dir backend install && pnpm --dir frontend install",
+    "dev": "node scripts/dev.mjs",
+    "dev:backend": "pnpm --dir backend dev",
+    "dev:frontend": "pnpm --dir frontend dev",
+    "build": "pnpm --dir backend build && pnpm --dir frontend build"
+  }
+}

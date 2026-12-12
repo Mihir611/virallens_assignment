@@ -15,23 +15,13 @@ import Documents, { type IDocument } from "../models/Documents.js";
 import Chunk from "../models/Chunk.js";
 
 const router: Router = Router();
-const uploadDir = path.resolve(process.env.UPLOAD_DIR || path.join(os.tmpdir(), "virallens-uploads"));
+const uploadDir = path.resolve(process.env.UPLOAD_DIR ||"./uploads");
 await fs.mkdir(uploadDir, { recursive: true });
 
 //configuring multer
 const storage = multer.diskStorage({
-    destination: async (_req, _file, cb) => {
-        try {
-            await fs.mkdir(uploadDir, { recursive: true });
-            cb(null, uploadDir);
-        } catch (error) {
-            cb(error as Error, uploadDir);
-        }
-    },
-
-    filename: (_req, _file, cb) => {
-        cb(null, `${randomUUID()}.pdf`);
-    },
+    destination: (_req, _file, cb) => cb(null, uploadDir),
+    filename: (_req, _file, cb) => cb(null, `${randomUUID()}.pdf`),
 });
 
 //Accepting only pdf files
