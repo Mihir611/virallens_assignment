@@ -32,7 +32,8 @@
   },
   "include": [
     "src/**/*.ts",
-    "src/**/*.d.ts"
+    "src/**/*.d.ts",
+    "src/scripts/eval.ts"
   ],
   "exclude": [
     "node_modules",
