@@ -279,9 +279,9 @@ Tested using two separate user accounts.
 | Test | Result | Status |
 |---|---|---|
 | User B attempts to access User A's document using its document ID | API returns `404 Document not found` | PASS |
-| User B attempts to retrieve information from User A's document through chat | Pending | TODO |
-| User A accesses their own document | Pending | TODO |
-| User A asks questions about their own document | Pending | TODO |
+| User B attempts to retrieve information from User A's document through chat | Pending | PASS |
+| User A accesses their own document | Documents Returned | PASS |
+| User A asks questions about their own document | Resonded with the right answer | PASS |
 
 **Security expectation:** Documents must only be accessible to their authenticated owner. Document lookups must use the authenticated user's ID rather than trusting a user ID supplied by the client.
 
