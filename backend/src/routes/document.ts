@@ -9,12 +9,13 @@ import { generateEmbeddings } from "../services/embeddings.js";
 import { searchDocument } from "../services/rag.js";
 import multer from "multer";
 import mongoose, { type HydratedDocument } from "mongoose";
-import path from "path";
+import path from "node:path";
+import os from "node:os";
 import Documents, { type IDocument } from "../models/Documents.js";
 import Chunk from "../models/Chunk.js";
 
 const router: Router = Router();
-const uploadDir = path.resolve(process.env.UPLOAD_DIR || "./uploads");
+const uploadDir = path.resolve(process.env.UPLOAD_DIR || path.join(os.tmpdir(), "./uploads"));
 await fs.mkdir(uploadDir, { recursive: true });
 
 //configuring multer
