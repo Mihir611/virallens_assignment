@@ -1,4 +1,3 @@
-
 export interface User {
     id?: string;
     _id?: string;
@@ -15,18 +14,19 @@ export type DocumentStatus =
 export interface UserDocument {
     id: string;
     originalName: string;
-    filename: string;
     version: number;
     status: DocumentStatus;
     createdAt?: string;
 }
 
+// Matches the citations returned by POST /api/chat
 export interface Citation {
-    sourceId: string;
+    ref: number;
+    documentId: string;
+    documentName: string;
+    version: number;
     pageNumber: number;
-    chunkIndex: number;
-    score: number;
-    excerpt: string;
+    snippet: string;
 }
 
 export interface ChatMessage {
@@ -34,4 +34,37 @@ export interface ChatMessage {
     role: "user" | "assistant";
     content: string;
     citations?: Citation[];
+}
+
+export type AuthMode = "login" | "register";
+
+export interface AuthFields {
+    name: string;
+    email: string;
+    password: string;
+}
+
+// API response shapes
+export interface AuthResponse {
+    message: string;
+    data: {
+        token: string;
+        user: User;
+    };
+}
+
+export interface DocumentsResponse {
+    documents: UserDocument[];
+}
+
+export interface UploadResponse {
+    message: string;
+    document: { id: string };
+}
+
+export interface ChatResponse {
+    question: string;
+    found: boolean;
+    answer: string;
+    citations: Citation[];
 }

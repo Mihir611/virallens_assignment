@@ -74,17 +74,62 @@ async function removeOlderVersions(doc: HydratedDocument<IDocument>) {
     }
 }
 
+/**
+ * @swagger
+ * /api/documents:
+ *   get:
+ *     summary: List your documents, newest first
+ *     tags: [Documents]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Your documents
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 documents:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       id:
+ *                         type: string
+ *                       originalName:
+ *                         type: string
+ *                       version:
+ *                         type: integer
+ *                       status:
+ *                         type: string
+ *                         enum: [processing, extracted, ready, failed]
+ *                       createdAt:
+ *                         type: string
+ *       401:
+ *         description: Not authenticated
+ *       500:
+ *         description: Failed to retrieve documents
+ */
 router.get("/", authenticate, async (req, res) => {
     const userId = req.userId;
     if (!userId) {
         return res.status(401).json({ message: "Authentication required" });
     }
     try {
-        const documents = await Documents.find({userId})
-            .select("_id originalName filename version status createdAt")
-            .sort({ createdAt: -1 });
+        const docs = await Documents.find({ userId }).sort({createdAt: -1})
+            .select("originalName version status createdAt")
+            .lean();
 
-        res.status(200).json({ documents });
+        return res.status(200).json({
+            documents: docs.map((d) => ({
+                id: String(d._id),
+                originalName: d.originalName,
+                version: d.version,
+                status: d.status,
+                createdAt: d.createdAt,
+            })),
+        });
     } catch (error) {
         console.error("List documents error:", error);
         res.status(500).json({

@@ -1,7 +1,20 @@
-
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
 
-export async function apiRequest<T>(path: string, options: RequestInit = {}, token?: string): Promise<T> {
+export class ApiError extends Error {
+    status: number;
+
+    constructor(message: string, status: number) {
+        super(message);
+        this.name = "ApiError";
+        this.status = status;
+    }
+}
+
+export async function apiRequest<T>(
+    path: string,
+    options: RequestInit = {},
+    token?: string
+): Promise<T> {
     const headers = new Headers(options.headers);
 
     if (token) {
@@ -13,15 +26,23 @@ export async function apiRequest<T>(path: string, options: RequestInit = {}, tok
         headers.set("Content-Type", "application/json");
     }
 
-    const response = await fetch(`${API_URL}${path}`, {
-        ...options,
-        headers
-    });
+    let response: Response;
+    try {
+        response = await fetch(`${API_URL}${path}`, {
+            ...options,
+            headers
+        });
+    } catch {
+        throw new ApiError("Could not reach the server", 0);
+    }
 
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
-        throw new Error(data.message || `Request failed (${response.status})`);
+        // Rate limiter responses use "error", everything else uses "message"
+        const message =
+            data.message || data.error || `Request failed (${response.status})`;
+        throw new ApiError(message, response.status);
     }
 
     return data as T;
