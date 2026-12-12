@@ -541,7 +541,7 @@ router.post("/:documentId/search", authenticate, async (req, res) => {
     }
 })
 
-// Delet Document
+// Delete Document
 /**
  * @swagger
  * /api/documents/{documentId}:

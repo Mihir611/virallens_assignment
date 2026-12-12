@@ -62,7 +62,7 @@ export async function searchDocument(userId: string, documentId: string, questio
     return results.filter((r) => r.score >= MIN_SCORE);
 }
 
-export async function searchUserDocuments(userId: string, question: string, limit = 6): Promise<Excerpt[]> {
+export async function searchUserDocuments(userId: string, question: string, limit = 6, documentIds?: string[]): Promise<Excerpt[]> {
     const ready = await Documents.find({ userId, status: "ready" })
         .select("_id originalName version")
         .lean();
@@ -75,6 +75,8 @@ export async function searchUserDocuments(userId: string, question: string, limi
     const docs = [...latest.values()];
     if (docs.length === 0) return [];
 
+    const allowed = documentIds ? docs.filter((d) => documentIds.includes(String(d._id))) : docs;
+    if(allowed.length === 0) return [];
     const byId = new Map(docs.map((d) => [String(d._id), d]));
 
     const [queryVector] = await generateEmbeddings([question], "query");
