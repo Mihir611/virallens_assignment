@@ -15,13 +15,23 @@ import Documents, { type IDocument } from "../models/Documents.js";
 import Chunk from "../models/Chunk.js";
 
 const router: Router = Router();
-const uploadDir = path.resolve(process.env.UPLOAD_DIR || path.join(os.tmpdir(), "./uploads"));
+const uploadDir = path.resolve(process.env.UPLOAD_DIR || path.join(os.tmpdir(), "virallens-uploads"));
 await fs.mkdir(uploadDir, { recursive: true });
 
 //configuring multer
 const storage = multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, uploadDir),
-    filename: (_req, _file, cb) => cb(null, `${randomUUID()}.pdf`),
+    destination: async (_req, _file, cb) => {
+        try {
+            await fs.mkdir(uploadDir, { recursive: true });
+            cb(null, uploadDir);
+        } catch (error) {
+            cb(error as Error, uploadDir);
+        }
+    },
+
+    filename: (_req, _file, cb) => {
+        cb(null, `${randomUUID()}.pdf`);
+    },
 });
 
 //Accepting only pdf files
@@ -118,7 +128,7 @@ router.get("/", authenticate, async (req, res) => {
         return res.status(401).json({ message: "Authentication required" });
     }
     try {
-        const docs = await Documents.find({ userId }).sort({createdAt: -1})
+        const docs = await Documents.find({ userId }).sort({ createdAt: -1 })
             .select("originalName version status createdAt")
             .lean();
 
