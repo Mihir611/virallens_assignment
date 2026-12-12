@@ -21,8 +21,32 @@ Run commands from the appropriate project directory unless explicitly stated oth
 - `pnpm setup`: install dependencies for the root, backend and frontend
 - `pnpm dev` from the repository root: start the backend and frontend together using the root development script
 - `pnpm build` from the repository root: build both backend and frontend
+- `pnpm dev:frontend`: run the Next.js frontend independently.
+- `pnpm build` from the frontend directory: build the frontend.
 
 Do not run dependency installation repeatedly while development servers are running.
+
+## Frontend rules
+
+- Frontend is built with Next.js App Router, React, TypeScript and Tailwind CSS.
+- Use the `app/` directory. There is no `src/` directory.
+- Keep components modular and reusable.
+- Use TypeScript for all components, hooks and utilities.
+- Keep API communication centralized in reusable API utilities.
+- Use `NEXT_PUBLIC_API_URL` for the backend API base URL.
+- Never expose backend secrets, NVIDIA API keys, JWT signing secrets or database credentials through frontend environment variables.
+- Handle authentication consistently and protect authenticated routes.
+- Never rely on frontend filtering or route protection for authorization; the backend is the security boundary.
+- Handle loading, empty, success and error states for all API-driven screens.
+- Show clear feedback during PDF upload and document processing.
+- Chat responses must display citations and their associated source information.
+- Clearly distinguish unsupported answers from API errors.
+- Ensure document versioning and deletion are reflected in the UI.
+- Avoid unnecessary API calls, duplicate requests and infinite rendering loops.
+- Clean up event listeners, subscriptions and other resources when components unmount.
+- Maintain responsive layouts and accessible UI controls.
+- Do not introduce unnecessary dependencies.
+- Follow the existing frontend architecture and styling conventions before introducing new patterns.
 
 ## Hard rules (these map to what the product promises users)
 
